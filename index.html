@@ -1,0 +1,321 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Bido: ניהול פרויקטי בנייה לפי אבני דרך. הסבר קצר והדגמה חיה.">
+<title>Bido · ניהול פרויקטי בנייה לפי אבני דרך</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23f2a541'/%3E%3Ctext x='16' y='23' font-family='Arial' font-weight='700' font-size='19' text-anchor='middle' fill='%233a2405'%3EB%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&display=swap">
+<style>
+  html, body { margin: 0; }
+  img { max-width: 100%; }
+  /* Layout: one reading column; a navy site-board header (like a construction sign) with the app button,
+     then plain sections. Colors and type match the app itself. */
+  :root {
+    --bg: #f4f5f7;
+    --surface: #ffffff;
+    --surface-2: #f8f9fb;
+    --ink: #18212d;
+    --ink-2: #3b4656;
+    --muted: #677283;
+    --line: #e3e6eb;
+    --brand: #1f3a5f;
+    --brand-soft: #e9eff7;
+    --on-brand: #ffffff;
+    --on-brand-muted: #b9c6d8;
+    --accent: #f2a541;
+    --accent-ink: #3a2405;
+    --accent-soft: #fdf3e3;
+    --accent-text: #8a5a12;
+    --ok: #2e7d4f;
+    --ok-soft: #e7f4ec;
+    --font: 'Heebo', system-ui, -apple-system, 'Segoe UI', Arial, sans-serif;
+    --mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #10161f; --surface: #172030; --surface-2: #1c2738; --ink: #e8edf4; --ink-2: #c3ccd8;
+      --muted: #8d99ab; --line: #2a3648; --brand: #1a2f4d; --brand-soft: #22344f; --on-brand: #ffffff;
+      --on-brand-muted: #a9b8cc; --accent: #f2a541; --accent-ink: #2b1a03; --accent-soft: #33281a;
+      --accent-text: #f5c27a; --ok: #6cc596; --ok-soft: #173326; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #10161f; --surface: #172030; --surface-2: #1c2738; --ink: #e8edf4; --ink-2: #c3ccd8;
+    --muted: #8d99ab; --line: #2a3648; --brand: #1a2f4d; --brand-soft: #22344f; --on-brand: #ffffff;
+    --on-brand-muted: #a9b8cc; --accent: #f2a541; --accent-ink: #2b1a03; --accent-soft: #33281a;
+    --accent-text: #f5c27a; --ok: #6cc596; --ok-soft: #173326; color-scheme: dark;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font);
+    font-size: 16px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  h1, h2, h3 { margin: 0; line-height: 1.25; text-wrap: balance; }
+  p { margin: 0; }
+  .wrap {
+    max-width: 760px;
+    margin: 0 auto;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+  }
+
+  /* ---- header board ---- */
+  .board {
+    background: var(--brand);
+    color: var(--on-brand);
+    margin-top: calc(-1 * env(safe-area-inset-top, 0px));
+    padding-top: calc(env(safe-area-inset-top, 0px) + 28px);
+    padding-bottom: 32px;
+    border-bottom: 6px solid var(--accent);
+  }
+  .board .wrap { display: flex; flex-direction: column; gap: 14px; }
+  .brand { display: flex; align-items: center; gap: 10px; direction: ltr; align-self: flex-end; font-weight: 800; font-size: 20px; }
+  .brand__mark {
+    width: 34px; height: 34px; border-radius: 9px; background: var(--accent); color: var(--accent-ink);
+    display: grid; place-items: center; font-size: 19px;
+  }
+  .board__meta { font-size: 14px; color: var(--on-brand-muted); }
+  .board h1 { font-size: clamp(26px, 6vw, 34px); font-weight: 800; }
+  .board p { color: var(--on-brand-muted); max-width: 58ch; }
+  .open-app {
+    align-self: flex-start;
+    display: inline-flex; align-items: center; gap: 10px;
+    background: var(--accent); color: var(--accent-ink);
+    font-weight: 700; font-size: 17px; text-decoration: none;
+    padding: 13px 22px; border-radius: 10px; margin-top: 6px;
+  }
+  .open-app:hover { filter: brightness(1.05); }
+  .open-app:focus-visible, button:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+  .board__note { font-size: 13.5px; color: var(--on-brand-muted); }
+
+  /* ---- sections ---- */
+  main { padding-block: 28px 56px; display: flex; flex-direction: column; gap: 36px; }
+  section { display: flex; flex-direction: column; gap: 14px; }
+  h2 { font-size: 21px; font-weight: 700; }
+  .lead { color: var(--ink-2); max-width: 62ch; }
+
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 16px 18px;
+  }
+
+  /* demo logins */
+  .logins { display: flex; flex-direction: column; }
+  .login {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 10px 0; border-bottom: 1px solid var(--line);
+  }
+  .login:last-child { border-bottom: none; }
+  .login__who { font-weight: 600; }
+  .login__who small { display: block; font-weight: 400; color: var(--muted); font-size: 13px; }
+  .login__val { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  code {
+    font-family: var(--mono); font-size: 14px; direction: ltr; unicode-bidi: isolate;
+    background: var(--surface-2); border: 1px solid var(--line); border-radius: 6px; padding: 2px 8px;
+    overflow-wrap: anywhere;
+  }
+  .copy {
+    font: inherit; font-size: 13px; font-weight: 500; color: var(--ink-2);
+    background: var(--surface); border: 1px solid var(--line); border-radius: 7px;
+    padding: 4px 10px; cursor: pointer; flex: none;
+  }
+  .copy:hover { border-color: var(--muted); }
+  .copy.done { color: var(--ok); border-color: var(--ok); }
+
+  /* features */
+  .features { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .feature h3 { font-size: 16.5px; font-weight: 700; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .feature p { color: var(--ink-2); font-size: 15px; margin-top: 4px; }
+  .tag {
+    font-size: 12px; font-weight: 700; color: var(--accent-text); background: var(--accent-soft);
+    border-radius: 999px; padding: 1px 9px;
+  }
+  .feature--new { border-color: var(--accent); }
+
+  /* flow (a real sequence, so it is numbered) */
+  .flow { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+  .flow li { display: grid; grid-template-columns: 34px 1fr; gap: 12px; position: relative; padding-bottom: 16px; }
+  .flow li:not(:last-child)::before {
+    content: ""; position: absolute; inset-inline-start: 16px; top: 34px; bottom: 0; width: 2px; background: var(--line);
+  }
+  .flow__n {
+    width: 34px; height: 34px; border-radius: 50%; background: var(--brand); color: var(--on-brand);
+    display: grid; place-items: center; font-weight: 700; font-size: 14px; position: relative;
+  }
+  .flow b { display: block; }
+  .flow span.muted { font-size: 14.5px; }
+
+  /* disciplines */
+  .cats { display: flex; flex-direction: column; gap: 10px; }
+  .cat { display: grid; grid-template-columns: 150px 1fr; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+  .cat:last-child { border-bottom: none; }
+  .cat__name { font-weight: 700; color: var(--brand); }
+  :root[data-theme="dark"] .cat__name { color: var(--accent-text); }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .cat__name { color: var(--accent-text); } }
+  .cat__name small { display: block; font-weight: 400; color: var(--muted); font-size: 13px; }
+  .cat__items { color: var(--ink-2); font-size: 15px; }
+
+  /* checks */
+  .checks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .check { display: flex; flex-direction: column; gap: 4px; }
+  .check__num { font-size: 30px; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--ok); line-height: 1.1; }
+  .check__num small { font-size: 15px; font-weight: 600; }
+  .check p { color: var(--ink-2); font-size: 14.5px; }
+
+  /* lists */
+  .items { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+  .items li { padding-inline-start: 16px; border-inline-start: 3px solid var(--line); }
+  .items b { display: block; }
+  .items p { color: var(--ink-2); font-size: 15px; }
+  .steps { margin: 0; padding-inline-start: 22px; display: flex; flex-direction: column; gap: 12px; }
+  .steps li::marker { font-weight: 700; color: var(--accent-text); }
+  .steps p { color: var(--ink-2); font-size: 15px; }
+  .ask { background: var(--accent-soft); border: 1px solid var(--accent); }
+  .muted { color: var(--muted); }
+
+  footer { color: var(--muted); font-size: 14px; border-top: 1px solid var(--line); padding-top: 18px; }
+
+  @media (max-width: 560px) {
+    .features, .checks { grid-template-columns: 1fr; }
+    .cat { grid-template-columns: 1fr; gap: 2px; }
+    .login { flex-wrap: wrap; }
+  }
+</style>
+</head>
+<body>
+
+<header class="board">
+  <div class="wrap">
+    <div class="brand"><span class="brand__mark">B</span>Bido</div>
+    <div class="board__meta">גרסה ראשונה להדגמה</div>
+    <h1>ניהול פרויקטי בנייה לפי אבני דרך</h1>
+    <p>מנהל הפרויקט מגדיר אבני דרך, מצרף יועצים מכל התחומים, ומשייך לכל אבן דרך את היועצים שאחראים עליה.</p>
+    <a class="open-app" href="app.html">לנסות את ההדגמה ←</a>
+    <span class="board__note">ההדגמה פועלת בדפדפן. מה שתזינו נשמר רק במכשיר שלכם.</span>
+  </div>
+</header>
+
+<main class="wrap">
+  <section aria-labelledby="try">
+    <h2 id="try">כניסה להדגמה</h2>
+    <p class="lead">בהדגמה הפרטים של מנהל הפרויקט כבר ממולאים: לוחצים "שליחת קוד" ואז "כניסה". לא נשלח קוד אמיתי. כדי להיכנס כמשתמש אחר, מחליפים את האימייל.</p>
+    <div class="panel logins">
+      <div class="login">
+        <span class="login__who">מנהל מערכת<small>מוסיף מנהלי פרויקטים ורואה את כל הפרויקטים</small></span>
+        <span class="login__val"><code>admin@demo.co.il</code><button class="copy" type="button" data-copy="admin@demo.co.il">העתקה</button></span>
+      </div>
+      <div class="login">
+        <span class="login__who">מנהל פרויקט<small>יש לו פרויקט לדוגמה עם יועצים ואבני דרך</small></span>
+        <span class="login__val"><code>pm@demo.co.il</code><button class="copy" type="button" data-copy="pm@demo.co.il">העתקה</button></span>
+      </div>
+      <div class="login">
+        <span class="login__who">אותו מנהל פרויקט, בכניסה עם טלפון</span>
+        <span class="login__val"><code>050-000-0000</code><button class="copy" type="button" data-copy="0500000000">העתקה</button></span>
+      </div>
+      <div class="login">
+        <span class="login__who">קוד הכניסה</span>
+        <span class="login__val"><code>123456</code><button class="copy" type="button" data-copy="123456">העתקה</button></span>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="flow">
+    <h2 id="flow">איך זה עובד</h2>
+    <ol class="flow">
+      <li><span class="flow__n">1</span><div><b>מנהל המערכת מוסיף מנהל פרויקט</b><span class="muted">שם, ואימייל או טלפון. רק מי שהוגדר כך יכול להיכנס.</span></div></li>
+      <li><span class="flow__n">2</span><div><b>מנהל הפרויקט נכנס עם קוד חד-פעמי</b><span class="muted">באימייל או ב-SMS, בלי סיסמה. הוא רואה רק את הפרויקטים שלו.</span></div></li>
+      <li><span class="flow__n">3</span><div><b>מקים פרויקט</b><span class="muted">שם, מיקום, תאריך הקמה, תאריך יעד לסיום ותקציב.</span></div></li>
+      <li><span class="flow__n">4</span><div><b>מצרף יועצים מהמאגר המשותף</b><span class="muted">מחפש לפי שם, טלפון, אימייל או תחום. יועץ שעוד לא במאגר מקבל כרטיס חדש, וכל מנהלי הפרויקטים יכולים להשתמש בו.</span></div></li>
+      <li><span class="flow__n">5</span><div><b>מגדיר אבני דרך</b><span class="muted">שם, מה המשמעות של אבן הדרך, ותאריך יעד.</span></div></li>
+      <li><span class="flow__n">6</span><div><b>משייך יועצים לכל אבן דרך</b><span class="muted">נכנס לאבן הדרך ובוחר מתוך יועצי הפרויקט את מי שרלוונטי לה.</span></div></li>
+    </ol>
+  </section>
+
+  <section aria-labelledby="works">
+    <h2 id="works">מה יש בגרסה הראשונה</h2>
+    <div class="features">
+      <div class="panel feature">
+        <h3>כניסה בלי סיסמה</h3>
+        <p>קוד חד-פעמי באימייל או בטלפון. כל מנהל פרויקט רואה ועורך רק את הפרויקטים שלו.</p>
+      </div>
+      <div class="panel feature">
+        <h3>הפרויקטים שלי</h3>
+        <p>כרטיס לכל פרויקט, עם התאריכים, התקציב, מספר היועצים ואבן הדרך הקרובה.</p>
+      </div>
+      <div class="panel feature">
+        <h3>מאגר יועצים משותף</h3>
+        <p>כרטיס אחד לכל יועץ, גם אם כמה מנהלי פרויקטים עובדים איתו. כשפותחים כרטיס, המערכת בודקת אם כבר קיים יועץ עם אותו טלפון או אימייל.</p>
+      </div>
+      <div class="panel feature">
+        <h3>יועצים בפרויקט</h3>
+        <p>כל יועץ מצורף לפרויקט בתחום מסוים. יועץ עם כמה תחומים יכול לשמש בפרויקט באחד מהם או ביותר מאחד.</p>
+      </div>
+      <div class="panel feature">
+        <h3>אבני דרך</h3>
+        <p>ציר זמן לפי תאריכי היעד, עם הימים שנותרו לכל אבן דרך. הוספה, עריכה ומחיקה.</p>
+      </div>
+      <div class="panel feature">
+        <h3>יועצים לכל אבן דרך</h3>
+        <p>לכל אבן דרך יש דף, ובו רואים מי היועצים שמשויכים אליה ואיך להשיג אותם.</p>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="cats">
+    <h2 id="cats">47 תחומי ייעוץ</h2>
+    <p class="lead">המאגר מסווג לפי 47 תחומים בשבע קטגוריות. ליועץ יכולים להיות כמה תחומים.</p>
+    <div class="panel cats">
+      <div class="cat"><span class="cat__name">תכנון ואדריכלות<small>6 תחומים</small></span><span class="cat__items">אדריכלות, עיצוב פנים, אדריכלות נוף, תכנון ערים ותב"ע, שימור מבנים, רישוי והיתרים</span></div>
+      <div class="cat"><span class="cat__name">מבנה וקרקע<small>5 תחומים</small></span><span class="cat__items">קונסטרוקציה, קרקע וביסוס, איטום, מעטפת, אלומיניום וקירות מסך, מדידות</span></div>
+      <div class="cat"><span class="cat__name">מערכות<small>13 תחומים</small></span><span class="cat__items">חשמל, מתח נמוך ותקשורת, תאורה, מיזוג אוויר ואוורור, אינסטלציה ותברואה, גז, מעליות, מתקני חניה ומכפילים, בקרת מבנה (BMS), מטבחים מקצועיים, אנרגיה סולארית, בריכות, פינוי אשפה</span></div>
+      <div class="cat"><span class="cat__name">בטיחות ורגולציה<small>7 תחומים</small></span><span class="cat__items">בטיחות אש, בטיחות בעבודה, נגישות, מיגון (פיקוד העורף), ביטחון ואבטחה, קרינה, אקוסטיקה</span></div>
+      <div class="cat"><span class="cat__name">סביבה וקיימות<small>6 תחומים</small></span><span class="cat__items">בנייה ירוקה, תרמי ואנרגיה, איכות הסביבה, הידרולוגיה וניקוז, גזי קרקע וקרקע מזוהמת, אגרונומיה וסקר עצים</span></div>
+      <div class="cat"><span class="cat__name">תשתיות ופיתוח<small>4 תחומים</small></span><span class="cat__items">תנועה וחניה, כבישים ופיתוח, תשתיות מים וביוב, שילוט והתמצאות</span></div>
+      <div class="cat"><span class="cat__name">ניהול וכלכלה<small>6 תחומים</small></span><span class="cat__items">כמויות ואומדנים, שמאות, פיקוח, לוחות זמנים, BIM ותיאום מערכות, בקרת איכות</span></div>
+    </div>
+  </section>
+
+  <footer>
+    Bido · גרסה ראשונה להדגמה. הנתונים בהדגמה הם דוגמאות בלבד.
+  </footer>
+</main>
+
+<script>
+  document.querySelectorAll('.copy').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const text = btn.dataset.copy;
+      const done = () => {
+        btn.textContent = 'הועתק';
+        btn.classList.add('done');
+        setTimeout(() => { btn.textContent = 'העתקה'; btn.classList.remove('done'); }, 1600);
+      };
+      const fallback = () => {
+        const code = btn.parentElement.querySelector('code');
+        const range = document.createRange();
+        range.selectNodeContents(code);
+        const sel = window.getSelection();
+        sel.removeAllRanges();
+        sel.addRange(range);
+        btn.textContent = 'סומן להעתקה';
+      };
+      try {
+        navigator.clipboard.writeText(text).then(done, fallback);
+      } catch (e) {
+        fallback();
+      }
+    });
+  });
+</script>
+
+</body>
+</html>
